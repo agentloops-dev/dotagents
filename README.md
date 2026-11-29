@@ -18,11 +18,44 @@ The layout is the same as `~/.agents`:
 | `address-review-comments` | Answers or fixes each open review comment on a pull request or merge request, on its own branch, and pushes. |
 | `answer-a-sign-up-code` | Reads a sign-up or sign-in code from a mail from an allowed sender, and gives it to the session that waits for it. |
 | `daily-checks` | Looks at the folders that had no work since the last check: failing CI, stale pull requests, issues with no session. |
+| [Disk is low](workflows/disk-is-low.md) | Tells leads what to do when disk space is low or critical. |
 | `file-a-bug-from-sentry` | Files a bug for a new or regressed Sentry issue, or comments on the issue that tracks it, with no secrets in it. |
 | `fix-failed-checks` | Finds why a pull request's checks failed, fixes it on its branch and pushes, or runs the failed jobs again. |
+| [Main is broken](workflows/main-is-broken.md) | Tells leads to stop pushes while CI on `main` fails. |
+| [Pause](workflows/pause.md) | Holds new agent starts while leads land open pull requests. |
 | `work-a-jira-issue` | Does the work that a Jira issue asks for, and opens a pull request for it. |
 | `work-a-linear-issue` | Does the work that a Linear issue asks for, and opens a pull request for it. |
 | `work-an-issue` | Does the work that a GitHub or GitLab issue asks for, and opens a pull request or merge request for it. |
+
+### Workflows that send messages to leads
+
+The three templates start off. Turn on **Labelled workflows** in **Settings ▸
+This app ▸ Early Features**, then review and approve each workflow before use.
+Use **Turn On** for event and schedule triggers. Edit your copy to change the
+recipient labels or triggers. Each broadcast applies to its folder.
+
+- **Pause.** Select **Run Now** to start and **End Now** to release queued
+  starts early. Starts by a person can continue. The default hold is 11 hours.
+  To start at 22:00 each day and end at 09:00 the next day, keep `for: 11h` and
+  replace `on: manual` with this schedule. Approve the edit and turn it on.
+
+  ```yaml
+  on:
+    - schedule:
+        at: ":00"
+        between: "22:00-22:00"
+  ```
+
+- **Disk is low.** A low-space event starts a warning for its volume. A
+  critical event for the same volume updates the warning. A
+  `machine.disk_ok` event for the same volume ends it.
+- **Main is broken.** Use this in a folder with a GitHub repository and a
+  `ci.yml` workflow on `main`. A failed or timed-out run starts the warning.
+  A successful run of the same workflow on `main` ends it. Keep the
+  `fix-main` label on the session that repairs `main`.
+
+Disk and CI warnings have the app's default 24-hour limit. Check disk space
+or the CI result before you resume work after a warning ends.
 
 ## Skills with no workflow
 
