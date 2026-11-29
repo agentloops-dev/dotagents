@@ -20,15 +20,16 @@ The layout is the same as `~/.agents`:
 | [Disk is low](workflows/disk-is-low.md) | Tells leads what to do when disk space is low or critical. |
 | `file-a-bug-from-sentry` | Files a bug for a new or regressed Sentry issue, or comments on the issue that tracks it, with no secrets in it. |
 | `fix-failed-checks` | Finds why a pull request's checks failed, fixes it on its branch and pushes, or runs the failed jobs again. |
+| [Low tokens](workflows/low-tokens.md) | Warns sessions that use a runtime account with a low allowance. |
 | [Main is broken](workflows/main-is-broken.md) | Tells leads to stop pushes while CI on `main` fails. |
 | [Pause](workflows/pause.md) | Holds new agent starts while leads land open pull requests. |
 | `work-a-jira-issue` | Does the work that a Jira issue asks for, and opens a pull request for it. |
 | `work-a-linear-issue` | Does the work that a Linear issue asks for, and opens a pull request for it. |
 | `work-an-issue` | Does the work that a GitHub or GitLab issue asks for, and opens a pull request or merge request for it. |
 
-### Workflows that send messages to leads
+### Workflows that send messages to sessions
 
-The three templates start off. Turn on **Labelled workflows** in **Settings ▸
+These templates start off. Turn on **Labelled workflows** in **Settings ▸
 This app ▸ Early Features**, then review and approve each workflow before use.
 Use **Turn On** for event and schedule triggers. Edit your copy to change the
 recipient labels or triggers. Each broadcast applies to its folder.
@@ -48,6 +49,12 @@ recipient labels or triggers. Each broadcast applies to its folder.
 - **Disk is low.** A low-space event starts a warning for its volume. A
   critical event for the same volume updates the warning. A
   `machine.disk_ok` event for the same volume ends it.
+- **Low tokens.** `cost.allowance_low` warns sessions that use the runtime
+  and account in the event. The hold queues agent starts in the folder.
+  High-priority sessions can start when the folder and machine have room.
+  `cost.allowance_ok` for the same runtime and account ends the broadcast.
+  `cost.allowance_out` and `cost.allowance_back` leave it active. The hold
+  ends after 24 hours if the recovery event does not arrive.
 - **Main is broken.** Use this in a folder with a GitHub repository and a
   `ci.yml` workflow on `main`. A failed or timed-out run starts the warning.
   A successful run of the same workflow on `main` ends it. Keep the
